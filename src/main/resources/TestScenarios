@@ -1,0 +1,65 @@
+1. Happy Path – All Services Succeed
+
+TC-01: When all 4 external services respond successfully, overall eKYC result is VERIFIED
+
+TC-02: Each service is called exactly once within the flow
+
+TC-03: Final response contains consolidated success status
+
+2. Partial Failure → Manual Review
+
+TC-04: If any one service returns partial failure, overall result is MANUAL_REVIEW
+
+TC-05: If multiple services return partial failure, result remains MANUAL_REVIEW
+
+TC-06: Response includes which services caused manual review
+
+3. Service Timeout Handling
+
+TC-07: If Document Verification times out, system returns MANUAL_REVIEW
+
+TC-08: If Biometric service times out, system returns MANUAL_REVIEW
+
+TC-09: Timeout does not crash the orchestration flow
+
+TC-10: Timeout is logged and mapped to a controlled outcome
+
+4. Service Failure Handling
+
+TC-11: If any service returns 5xx error, system handles gracefully
+
+TC-12: Failure from one service does not block calls to others (unless designed otherwise)
+
+TC-13: Failure results in MANUAL_REVIEW, not VERIFIED
+
+5. Rate Limiting (10 requests/min)
+
+TC-14: When rate limit is not exceeded, request proceeds normally
+
+TC-15: When rate limit is exceeded, service call is rejected or delayed safely
+
+TC-16: Rate-limit breach does not crash the orchestration
+
+TC-17: Proper error or fallback is applied for rate-limited calls
+
+6. Sanctions Screening Special Case
+
+TC-18: If sanctions service returns MATCH FOUND, overall result is FAILED
+
+TC-19: Sanctions service timeout leads to MANUAL_REVIEW
+
+TC-20: Sanctions check result has higher priority than other successes
+
+7. Orchestration Behavior
+
+TC-21: Orchestrator controls the order of service execution
+
+TC-22: Orchestrator aggregates responses correctly
+
+TC-23: Orchestrator returns a single unified eKYC decision
+
+8. Resilience & Idempotency
+
+TC-24: Retrying the same request does not duplicate external calls unnecessarily
+
+TC-25: System remains consistent if retried after partial failure
